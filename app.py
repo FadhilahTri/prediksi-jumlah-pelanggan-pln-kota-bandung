@@ -1,15 +1,20 @@
 from flask import Flask, render_template, request
 import pickle
-import matplotlib.pyplot as plt
+import pandas as pd
 import io
 import base64
-import pandas as pd
+import os
+import matplotlib
+# Wajib menggunakan 'Agg' agar Matplotlib bisa membuat gambar di server tanpa layar (headless)
+matplotlib.use('Agg') 
+import matplotlib.pyplot as plt
 
 app = Flask(__name__)
 
 # ======================
 # Load model & encoder
 # ======================
+# Pastikan file model.pkl dan encoder.pkl ada di folder yang sama di GitHub
 model = pickle.load(open('model.pkl', 'rb'))
 le = pickle.load(open('encoder.pkl', 'rb'))
 
@@ -63,7 +68,10 @@ def predict():
                            plot_url=plot_url)
 
 # ======================
-# Main
+# Main (Konfigurasi Railway)
 # ======================
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Railway akan memberikan port secara otomatis lewat environment variable PORT
+    port = int(os.environ.get("PORT", 5000))
+    # host="0.0.0.0" sangat penting agar aplikasi bisa diakses publik
+    app.run(host="0.0.0.0", port=port)
